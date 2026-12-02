@@ -1,5 +1,7 @@
 package com.wolfforge.btw.block;
 
+import com.wolfforge.btw.BtwForgeMod;
+import com.wolfforge.btw.gui.ContainerBtwMachine;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
@@ -7,7 +9,8 @@ import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
@@ -47,15 +50,11 @@ public class BlockDispenserBtw extends Block {
     }
 
     @Override
-    public boolean hasTileEntity(IBlockState state) {
-        return true;
-    }
+    public boolean hasTileEntity(IBlockState state) { return true; }
 
     @Nullable
     @Override
-    public TileEntity createTileEntity(World world, IBlockState state) {
-        return new TileBlockDispenser();
-    }
+    public TileEntity createTileEntity(World world, IBlockState state) { return new TileBlockDispenser(); }
 
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
@@ -69,21 +68,18 @@ public class BlockDispenserBtw extends Block {
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
                                     EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-        if (worldIn.isRemote) return true;
-        TileEntity te = worldIn.getTileEntity(pos);
-        if (te instanceof TileBlockDispenser) {
-            TileBlockDispenser bd = (TileBlockDispenser) te;
-            ItemStack out = bd.extractStored();
-            if (!out.isEmpty()) {
-                playerIn.addItemStackToInventory(out);
-                return true;
-            }
-            ItemStack held = playerIn.getHeldItem(hand);
-            if (!held.isEmpty() && bd.insertBlockStack(held)) {
-                held.shrink(1);
-                return true;
-            }
+        if (!worldIn.isRemote) {
+            playerIn.openGui(BtwForgeMod.instance, ContainerBtwMachine.GUI_DISPENSER, worldIn, pos.getX(), pos.getY(), pos.getZ());
         }
-        return false;
+        return true;
+    }
+
+    @Override
+    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+        TileEntity te = worldIn.getTileEntity(pos);
+        if (te instanceof IInventory) {
+            InventoryHelper.dropInventoryItems(worldIn, pos, (IInventory) te);
+        }
+        super.breakBlock(worldIn, pos, state);
     }
 }

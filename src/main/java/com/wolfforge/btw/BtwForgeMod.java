@@ -1,6 +1,7 @@
 package com.wolfforge.btw;
 
 import com.wolfforge.btw.common.BtwConfig;
+import com.wolfforge.btw.gui.BtwGuiHandler;
 import com.wolfforge.btw.network.BtwNetwork;
 import com.wolfforge.btw.proxy.CommonProxy;
 import net.minecraftforge.fml.common.Mod;
@@ -8,6 +9,7 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -43,6 +45,7 @@ public class BtwForgeMod {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        NetworkRegistry.INSTANCE.registerGuiHandler(instance, new BtwGuiHandler());
         proxy.init(event);
     }
 

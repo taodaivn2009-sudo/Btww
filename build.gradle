@@ -139,17 +139,44 @@ def generateModAssetsTask = tasks.register('generateModAssets') {
             [id: 'companion_cube',     bg: 0xCBD5E1, fg: 0x94A3B8, ac: 0xEC4899, kind: 'normal'],
         ]
 
+        def makeBox = { List fromCoords, List toCoords, String texKey ->
+            def f = fromCoords.join(',')
+            def t = toCoords.join(',')
+            return """{"from":[${f}],"to":[${t}],"faces":{"north":{"texture":"#${texKey}"},"south":{"texture":"#${texKey}"},"east":{"texture":"#${texKey}"},"west":{"texture":"#${texKey}"},"up":{"texture":"#${texKey}"},"down":{"texture":"#${texKey}"}}}"""
+        }
+
+        def makeCustomModel = { String particleTex, Map<String, String> texturesMap, List<String> elementsList ->
+            def texEntries = ["\"particle\":\"${particleTex}\""]
+            texturesMap.each { k, v ->
+                texEntries.add("\"${k}\":\"${v}\"")
+            }
+            return """{"parent":"block/block","textures":{${texEntries.join(',')}},"elements":[${elementsList.join(',')}]}"""
+        }
+
+        // Dedicated extra material textures for multi-part 3D models (blade steel, ember tip, GUI sheet)
+        writePngRect(new File(assetsDir, 'textures/blocks/steel_blade.png'), 16, 16, 0x64748B, 0xE2E8F0, 0xFFFFFF, false)
+        writePngRect(new File(assetsDir, 'textures/blocks/ember_tip.png'), 16, 16, 0x991B1B, 0xF97316, 0xFEF08A, false)
+        writePngRect(new File(assetsDir, 'textures/blocks/charred_tip.png'), 16, 16, 0x1C1917, 0x292524, 0x44403C, false)
+        writePngRect(new File(assetsDir, 'textures/gui/btw_machine.png'), 256, 256, 0x555555, 0xC6C6C6, 0xD4D0C8, false)
+
         blocks.each { b ->
-            writePngRect(new File(assetsDir, "textures/blocks/${b.id}.png"), 16, 16, b.bg, b.fg, b.ac, false)
+            boolean transparentBlock = (b.id == 'hemp_crop')
+            writePngRect(new File(assetsDir, "textures/blocks/${b.id}.png"), 16, 16, b.bg, b.fg, b.ac, transparentBlock)
 
             File bs = new File(assetsDir, "blockstates/${b.id}.json")
             bs.parentFile.mkdirs()
             if (b.kind == 'lit') {
                 bs.text = """{"variants":{"lit=false":{"model":"${modId}:${b.id}"},"lit=true":{"model":"${modId}:${b.id}"}}}"""
             } else if (b.kind == 'axle') {
-                bs.text = """{"variants":{"axis=x,powered=false":{"model":"${modId}:${b.id}"},"axis=x,powered=true":{"model":"${modId}:${b.id}"},"axis=y,powered=false":{"model":"${modId}:${b.id}"},"axis=y,powered=true":{"model":"${modId}:${b.id}"},"axis=z,powered=false":{"model":"${modId}:${b.id}"},"axis=z,powered=true":{"model":"${modId}:${b.id}"}}}"""
+                bs.text = """{"variants":{"axis=y,powered=false":{"model":"${modId}:${b.id}"},"axis=y,powered=true":{"model":"${modId}:${b.id}"},"axis=x,powered=false":{"model":"${modId}:${b.id}","x":90,"y":90},"axis=x,powered=true":{"model":"${modId}:${b.id}","x":90,"y":90},"axis=z,powered=false":{"model":"${modId}:${b.id}","x":90},"axis=z,powered=true":{"model":"${modId}:${b.id}","x":90}}}"""
             } else if (b.kind == 'facing') {
-                bs.text = """{"variants":{"facing=down":{"model":"${modId}:${b.id}"},"facing=up":{"model":"${modId}:${b.id}"},"facing=north":{"model":"${modId}:${b.id}"},"facing=south":{"model":"${modId}:${b.id}"},"facing=west":{"model":"${modId}:${b.id}"},"facing=east":{"model":"${modId}:${b.id}"}}}"""
+                if (b.id == 'saw') {
+                    // Saw default model points blade UP (+Y)
+                    bs.text = """{"variants":{"facing=up":{"model":"${modId}:${b.id}"},"facing=down":{"model":"${modId}:${b.id}","x":180},"facing=north":{"model":"${modId}:${b.id}","x":90},"facing=south":{"model":"${modId}:${b.id}","x":90,"y":180},"facing=east":{"model":"${modId}:${b.id}","x":90,"y":90},"facing=west":{"model":"${modId}:${b.id}","x":90,"y":270}}}"""
+                } else {
+                    // Bellows & Block Dispenser default model faces NORTH (-Z)
+                    bs.text = """{"variants":{"facing=north":{"model":"${modId}:${b.id}"},"facing=south":{"model":"${modId}:${b.id}","y":180},"facing=west":{"model":"${modId}:${b.id}","y":270},"facing=east":{"model":"${modId}:${b.id}","y":90},"facing=up":{"model":"${modId}:${b.id}","x":270},"facing=down":{"model":"${modId}:${b.id}","x":90}}}"""
+                }
             } else if (b.kind == 'torch') {
                 bs.text = """{"variants":{"facing=up":{"model":"${modId}:${b.id}"},"facing=east":{"model":"${modId}:${b.id}"},"facing=south":{"model":"${modId}:${b.id}"},"facing=west":{"model":"${modId}:${b.id}"},"facing=north":{"model":"${modId}:${b.id}"}}}"""
             } else if (b.kind == 'crop') {
@@ -160,7 +187,126 @@ def generateModAssetsTask = tasks.register('generateModAssets') {
 
             File bm = new File(assetsDir, "models/block/${b.id}.json")
             bm.parentFile.mkdirs()
-            bm.text = """{"parent":"block/cube_all","textures":{"all":"${modId}:blocks/${b.id}"}}"""
+            String selfTex = "${modId}:blocks/${b.id}"
+
+            if (b.id == 'cauldron' || b.id == 'crucible') {
+                // Hollow 4-walled basin/pot with 4 corner feet (leaves interior cavity 2..14 open for TESR liquid)
+                bm.text = makeCustomModel(selfTex, [all: selfTex], [
+                    makeBox([1, 0, 1], [4, 2, 4], 'all'),
+                    makeBox([12, 0, 1], [15, 2, 4], 'all'),
+                    makeBox([1, 0, 12], [4, 2, 15], 'all'),
+                    makeBox([12, 0, 12], [15, 2, 15], 'all'),
+                    makeBox([2, 2, 2], [14, 4, 14], 'all'),
+                    makeBox([1, 2, 1], [15, 14, 2], 'all'),
+                    makeBox([1, 2, 14], [15, 14, 15], 'all'),
+                    makeBox([1, 2, 2], [2, 14, 14], 'all'),
+                    makeBox([14, 2, 2], [15, 14, 14], 'all'),
+                ])
+            } else if (b.id == 'axle') {
+                // Slender wooden shaft core (fits cleanly inside rotating RenderAxleTesr; renders as rod in inventory)
+                bm.text = makeCustomModel(selfTex, [all: selfTex], [
+                    makeBox([6.5, 0, 6.5], [9.5, 16, 9.5], 'all'),
+                ])
+            } else if (b.id == 'bellows') {
+                // Wooden base plate + front iron air nozzle (animated leather pleats & lid rendered by RenderBellowsTesr)
+                bm.text = makeCustomModel(selfTex, [all: selfTex, nozzle: "${modId}:blocks/cauldron"], [
+                    makeBox([1, 0, 1], [15, 2.8, 15], 'all'),
+                    makeBox([6, 1, 0], [10, 5, 3], 'nozzle'),
+                ])
+            } else if (b.id == 'saw') {
+                // Wooden saw housing + protruding steel circular blade
+                bm.text = makeCustomModel(selfTex, [all: selfTex, blade: "${modId}:blocks/steel_blade"], [
+                    makeBox([0, 0, 0], [16, 10, 16], 'all'),
+                    makeBox([7.5, 10, 1], [8.5, 15.5, 15], 'blade'),
+                    makeBox([7.5, 14, 3], [8.5, 16, 13], 'blade'),
+                ])
+            } else if (b.id == 'mill_stone') {
+                // Lower stationary grindstone bed (upper rotating runner wheel rendered by RenderProcessorContentsTesr)
+                bm.text = makeCustomModel(selfTex, [all: selfTex], [
+                    makeBox([0, 0, 0], [16, 4, 16], 'all'),
+                    makeBox([1, 4, 1], [15, 9.5, 15], 'all'),
+                ])
+            } else if (b.id == 'turntable') {
+                // Stone base pedestal + wide wooden pottery platter + center pin
+                bm.text = makeCustomModel(selfTex, [wood: selfTex, stone: "${modId}:blocks/mill_stone"], [
+                    makeBox([2, 0, 2], [14, 10, 14], 'stone'),
+                    makeBox([0, 10, 0], [16, 14, 16], 'wood'),
+                    makeBox([7, 14, 7], [9, 15, 9], 'stone'),
+                ])
+            } else if (b.id == 'btw_hopper') {
+                // Hollow wide funnel rim + mid taper + narrow bottom spout
+                bm.text = makeCustomModel(selfTex, [all: selfTex], [
+                    makeBox([0, 10, 0], [16, 16, 2], 'all'),
+                    makeBox([0, 10, 14], [16, 16, 16], 'all'),
+                    makeBox([0, 10, 2], [2, 16, 14], 'all'),
+                    makeBox([14, 10, 2], [16, 16, 14], 'all'),
+                    makeBox([2, 10, 2], [14, 11, 14], 'all'),
+                    makeBox([3, 4, 3], [13, 10, 13], 'all'),
+                    makeBox([6, 0, 6], [10, 4, 10], 'all'),
+                ])
+            } else if (b.id == 'campfire') {
+                // Stone hearth + crossed stacked timber logs
+                bm.text = makeCustomModel(selfTex, [wood: selfTex, stone: "${modId}:blocks/mill_stone"], [
+                    makeBox([1, 0, 1], [15, 2, 15], 'stone'),
+                    makeBox([2, 2, 3], [14, 5, 6], 'wood'),
+                    makeBox([2, 2, 10], [14, 5, 13], 'wood'),
+                    makeBox([3, 5, 2], [6, 8, 14], 'wood'),
+                    makeBox([10, 5, 2], [13, 8, 14], 'wood'),
+                ])
+            } else if (b.id == 'unlit_torch' || b.id == 'nethercoal_torch') {
+                String tipTex = (b.id == 'nethercoal_torch') ? "${modId}:blocks/ember_tip" : "${modId}:blocks/charred_tip"
+                bm.text = makeCustomModel(selfTex, [wood: selfTex, tip: tipTex], [
+                    makeBox([7, 0, 7], [9, 9, 9], 'wood'),
+                    makeBox([6.8, 9, 6.8], [9.2, 11.2, 9.2], 'tip'),
+                ])
+            } else if (b.id == 'rope') {
+                bm.text = makeCustomModel(selfTex, [all: selfTex], [
+                    makeBox([7, 0, 7], [9, 16, 9], 'all'),
+                ])
+            } else if (b.id == 'platform') {
+                bm.text = makeCustomModel(selfTex, [all: selfTex, rope: "${modId}:blocks/rope"], [
+                    makeBox([0, 0, 0], [16, 6, 16], 'all'),
+                    makeBox([0, 6, 0], [2, 8, 2], 'rope'),
+                    makeBox([14, 6, 0], [16, 8, 2], 'rope'),
+                    makeBox([0, 6, 14], [2, 8, 16], 'rope'),
+                    makeBox([14, 6, 14], [16, 8, 16], 'rope'),
+                ])
+            } else if (b.id == 'hand_crank') {
+                bm.text = makeCustomModel(selfTex, [all: selfTex, grip: "${modId}:blocks/steel_blade"], [
+                    makeBox([4, 0, 4], [12, 4, 12], 'all'),
+                    makeBox([7, 4, 7], [9, 12, 9], 'all'),
+                    makeBox([7, 11, 7], [9, 13, 15], 'all'),
+                    makeBox([7, 13, 13], [9, 16, 15], 'grip'),
+                ])
+            } else if (b.id == 'planter') {
+                bm.text = makeCustomModel(selfTex, [pot: selfTex, soil: "${modId}:blocks/bellows"], [
+                    makeBox([2, 0, 2], [14, 10, 14], 'pot'),
+                    makeBox([1, 10, 1], [15, 15, 15], 'pot'),
+                    makeBox([2, 14, 2], [14, 15.2, 14], 'soil'),
+                ])
+            } else if (b.id == 'windmill_anchor' || b.id == 'water_wheel_anchor') {
+                // Compact horizontal timber hub (giant 3D sails/paddles rendered by TESR)
+                bm.text = makeCustomModel(selfTex, [all: selfTex], [
+                    makeBox([4, 4, 0], [12, 12, 16], 'all'),
+                ])
+            } else if (b.id == 'block_dispenser') {
+                // Solid stone dispenser housing + protruding front intake/ejection collar
+                bm.text = makeCustomModel(selfTex, [all: selfTex, mouth: "${modId}:blocks/cauldron"], [
+                    makeBox([0, 0, 1], [16, 16, 16], 'all'),
+                    makeBox([3, 3, 0], [13, 13, 1], 'mouth'),
+                ])
+            } else if (b.id == 'stoked_fire') {
+                // Superheated blue-gold flame tongues (no cutout transparency required)
+                bm.text = makeCustomModel(selfTex, [flame: selfTex, core: "${modId}:blocks/ember_tip"], [
+                    makeBox([2, 0, 2], [14, 5, 14], 'flame'),
+                    makeBox([4, 5, 4], [12, 11, 12], 'flame'),
+                    makeBox([6, 11, 6], [10, 15, 10], 'core'),
+                ])
+            } else if (b.id == 'hemp_crop') {
+                bm.text = """{"parent":"block/crop","textures":{"crop":"${selfTex}"}}"""
+            } else {
+                bm.text = """{"parent":"block/cube_all","textures":{"all":"${selfTex}"}}"""
+            }
 
             if (b.id != 'hemp_crop' && b.id != 'stoked_fire') {
                 File im = new File(assetsDir, "models/item/${b.id}.json")
