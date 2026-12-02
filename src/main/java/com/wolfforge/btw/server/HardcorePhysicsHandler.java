@@ -13,16 +13,38 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 /**
- * BTW Hardcore Buoyancy (light items float, metal/stone sink) + Hardcore Torches Burnout.
+ * BTW Hardcore Buoyancy (light items float, metal/stone sink), Hardcore Torches Burnout,
+ * and Stoked Fire superheated burn damage.
  */
 public class HardcorePhysicsHandler {
+
+    @SubscribeEvent
+    public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
+        if (event.getEntityLiving().world.isRemote) {
+            return;
+        }
+        if (event.getEntityLiving().ticksExisted % 10 != 0) {
+            return;
+        }
+        BlockPos feet = new BlockPos(
+            event.getEntityLiving().posX,
+            event.getEntityLiving().posY,
+            event.getEntityLiving().posZ
+        );
+        if (event.getEntityLiving().world.getBlockState(feet).getBlock() == BtwRegistry.STOKED_FIRE) {
+            event.getEntityLiving().setFire(6);
+            event.getEntityLiving().attackEntityFrom(DamageSource.IN_FIRE, 2.0f);
+        }
+    }
 
     @SubscribeEvent
     public void onWorldTick(TickEvent.WorldTickEvent event) {

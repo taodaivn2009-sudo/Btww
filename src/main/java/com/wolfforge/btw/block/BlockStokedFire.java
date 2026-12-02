@@ -4,9 +4,7 @@ import com.wolfforge.btw.registry.BtwRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
 import net.minecraft.init.Blocks;
-import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -18,6 +16,7 @@ import java.util.Random;
 /**
  * Superheated Stoked Fire created when Bellows blows onto a lit Hibachi.
  * Required directly under Crucibles (Soulforged Steel) and Kiln Chambers.
+ * Entity fire damage is handled server-side in HardcorePhysicsHandler for full MCP mapping stability.
  */
 public class BlockStokedFire extends Block {
     public BlockStokedFire() {
@@ -40,12 +39,6 @@ public class BlockStokedFire extends Block {
     @Override
     public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
         return NULL_AABB;
-    }
-
-    @Override
-    public void onEntityCollidedWithBlock(World worldIn, BlockPos pos, IBlockState state, Entity entityIn) {
-        entityIn.setFire(6);
-        entityIn.attackEntityFrom(DamageSource.IN_FIRE, 2.0f);
     }
 
     @Override

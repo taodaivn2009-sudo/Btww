@@ -37,7 +37,7 @@ jobs:
         run: >-
           gradle buildDualJars
           --no-daemon
-          --stacktrace
+          --console=plain
           -Porg.gradle.java.installations.paths=${{ steps.jdk8.outputs.path }}
 
       - name: Verify Dual JAR Outputs

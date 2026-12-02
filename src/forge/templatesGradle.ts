@@ -121,6 +121,7 @@ tasks.register('packageClientSlimJar', Jar) {
     dependsOn tasks.named('reobfJar')
     group = 'build'
     description = 'Packages the lightweight Client-Slim Forge 1.12.2 JAR for players.'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     archiveBaseName.set("\${project.property('mod_id')}-1.12.2")
     archiveVersion.set(project.version.toString())
@@ -128,6 +129,7 @@ tasks.register('packageClientSlimJar', Jar) {
 
     from(tasks.named('reobfJar').map { reobfTask -> zipTree(reobfTask.outputs.files.singleFile) }) {
         exclude '${packageSlash}/server/**'
+        exclude 'META-INF/MANIFEST.MF'
         exclude 'META-INF/*.SF'
         exclude 'META-INF/*.DSA'
         exclude 'META-INF/*.RSA'
@@ -151,6 +153,7 @@ tasks.register('packageServerFullJar', Jar) {
     dependsOn tasks.named('reobfJar')
     group = 'build'
     description = 'Packages the full Server-Side Forge 1.12.2 JAR without client rendering assets.'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     archiveBaseName.set("\${project.property('mod_id')}-1.12.2")
     archiveVersion.set(project.version.toString())
@@ -163,6 +166,7 @@ tasks.register('packageServerFullJar', Jar) {
         exclude 'assets/${modId}/models/**'
         exclude 'assets/${modId}/blockstates/**'
         exclude 'assets/${modId}/sounds/**'
+        exclude 'META-INF/MANIFEST.MF'
         exclude 'META-INF/*.SF'
         exclude 'META-INF/*.DSA'
         exclude 'META-INF/*.RSA'

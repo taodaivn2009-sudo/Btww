@@ -34,7 +34,7 @@ public class ItemSoulforgedMattock extends ItemPickaxe {
         Material mat = state.getMaterial();
         if (mat == Material.GROUND || mat == Material.GRASS || mat == Material.SAND
             || mat == Material.CLAY || mat == Material.SNOW || mat == Material.CRAFTED_SNOW) {
-            return this.efficiency;
+            return 9.5f;
         }
         return super.getDestroySpeed(stack, state);
     }
