@@ -1,0 +1,6 @@
+{
+  "name": "WolfForge 1.12.2 Studio",
+  "description": "Trình thiết kế và xuất mã nguồn mod Minecraft Forge 1.12.2 theo lối chơi Better Than Wolves, tách 2 bản Client-Slim và Server-Full kèm GitHub Actions tự động biên dịch.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
