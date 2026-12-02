@@ -21,7 +21,18 @@ public final class BtwNetwork {
         );
     }
 
-    public static void sendSurvivalState(EntityPlayerMP player, int gloomTicks, float moveMult, float mineMult) {
-        CHANNEL.sendTo(new PacketSyncSurvivalState(gloomTicks, moveMult, mineMult), player);
+    public static void sendSurvivalState(
+        EntityPlayerMP player,
+        int gloomTicks,
+        float moveMult,
+        float mineMult,
+        int hungerStage,
+        int injuryStage,
+        int armorWeight
+    ) {
+        CHANNEL.sendTo(
+            new PacketSyncSurvivalState(gloomTicks, moveMult, mineMult, hungerStage, injuryStage, armorWeight),
+            player
+        );
     }
 }

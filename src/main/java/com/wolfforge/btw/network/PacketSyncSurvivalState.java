@@ -11,13 +11,26 @@ public class PacketSyncSurvivalState implements IMessage {
     public int gloomTicks;
     public float moveMultiplier;
     public float mineMultiplier;
+    public int hungerStage;
+    public int injuryStage;
+    public int armorWeight;
 
     public PacketSyncSurvivalState() {}
 
-    public PacketSyncSurvivalState(int gloomTicks, float moveMultiplier, float mineMultiplier) {
+    public PacketSyncSurvivalState(
+        int gloomTicks,
+        float moveMultiplier,
+        float mineMultiplier,
+        int hungerStage,
+        int injuryStage,
+        int armorWeight
+    ) {
         this.gloomTicks = gloomTicks;
         this.moveMultiplier = moveMultiplier;
         this.mineMultiplier = mineMultiplier;
+        this.hungerStage = hungerStage;
+        this.injuryStage = injuryStage;
+        this.armorWeight = armorWeight;
     }
 
     @Override
@@ -25,6 +38,9 @@ public class PacketSyncSurvivalState implements IMessage {
         this.gloomTicks = buf.readInt();
         this.moveMultiplier = buf.readFloat();
         this.mineMultiplier = buf.readFloat();
+        this.hungerStage = buf.readByte();
+        this.injuryStage = buf.readByte();
+        this.armorWeight = buf.readByte();
     }
 
     @Override
@@ -32,6 +48,9 @@ public class PacketSyncSurvivalState implements IMessage {
         buf.writeInt(this.gloomTicks);
         buf.writeFloat(this.moveMultiplier);
         buf.writeFloat(this.mineMultiplier);
+        buf.writeByte(this.hungerStage);
+        buf.writeByte(this.injuryStage);
+        buf.writeByte(this.armorWeight);
     }
 
     public static class Handler implements IMessageHandler<PacketSyncSurvivalState, IMessage> {
@@ -39,8 +58,24 @@ public class PacketSyncSurvivalState implements IMessage {
         public IMessage onMessage(PacketSyncSurvivalState message, MessageContext ctx) {
             try {
                 Class<?> cache = Class.forName("com.wolfforge.btw.client.ClientSurvivalCache");
-                Method update = cache.getMethod("update", int.class, float.class, float.class);
-                update.invoke(null, message.gloomTicks, message.moveMultiplier, message.mineMultiplier);
+                Method update = cache.getMethod(
+                    "update",
+                    int.class,
+                    float.class,
+                    float.class,
+                    int.class,
+                    int.class,
+                    int.class
+                );
+                update.invoke(
+                    null,
+                    message.gloomTicks,
+                    message.moveMultiplier,
+                    message.mineMultiplier,
+                    message.hungerStage,
+                    message.injuryStage,
+                    message.armorWeight
+                );
             } catch (Exception ignored) {
                 // Ignored safely on server side
             }

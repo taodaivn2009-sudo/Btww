@@ -36,14 +36,15 @@ export function OverviewView({
               Kiến trúc Mod Better Than Wolves tách 2 bản JAR
             </h1>
             <p className="text-sm leading-relaxed text-slate-600">
-              Toàn bộ dự án Forge 1.12.2 (87 tệp gồm{' '}
-              <span className="font-mono text-xs font-medium text-slate-800">build.gradle</span>,{' '}
+              Toàn bộ bản đại tu Better Than Wolves v2.0.0 (27 khối, 48 vật phẩm/công cụ/giáp, 13
+              TileEntity, 45+ công thức BTW và bộ máy tự sinh texture trong{' '}
+              <span className="font-mono text-xs font-medium text-slate-800">build.gradle</span> +{' '}
               <span className="font-mono text-xs font-medium text-slate-800">
                 .github/workflows/build.yml
               </span>
-              , mã nguồn Java 8 và texture 16x16) đã được ghi sẵn trực tiếp vào thư mục gốc của kho
-              này. Bạn chỉ cần bấm <strong className="font-semibold text-slate-900">Push to GitHub</strong>{' '}
-              là GitHub Actions tự biên dịch ngay ra 2 file{' '}
+              ) đã ghi sẵn ở thư mục gốc. Chỉ cần bấm{' '}
+              <strong className="font-semibold text-slate-900">Push to GitHub</strong> là GitHub
+              Actions tự biên dịch ngay ra 2 file{' '}
               <span className="font-mono text-xs font-medium text-slate-800">client-slim.jar</span>{' '}
               và{' '}
               <span className="font-mono text-xs font-medium text-slate-800">server-full.jar</span>.

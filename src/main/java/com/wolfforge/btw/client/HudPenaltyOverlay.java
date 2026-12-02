@@ -9,6 +9,10 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 public class HudPenaltyOverlay {
+    private static final String[] HUNGER_LABELS = {"", "Peckish", "Famished", "Starving", "Dying (Hunger)"};
+    private static final String[] INJURY_LABELS = {"", "Hurt", "Wounded", "Crippled", "Dying (Injury)"};
+    private static final String[] GLOOM_LABELS = {"", "Gloom", "Terror", "DREAD"};
+
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) {
@@ -26,35 +30,59 @@ public class HudPenaltyOverlay {
 
         int gloomStage = SurvivalPenaltyMath.computeGloomStage(ClientSurvivalCache.getGloomTicks());
         if (gloomStage > 0) {
-            int alpha = gloomStage == 3 ? 135 : (gloomStage == 2 ? 85 : 40);
+            int alpha = gloomStage == 3 ? 165 : (gloomStage == 2 ? 105 : 48);
+            int border = gloomStage == 3 ? 28 : (gloomStage == 2 ? 20 : 12);
             int color = (alpha << 24) | 0x05050A;
-            Gui.drawRect(0, 0, width, 18, color);
-            Gui.drawRect(0, height - 18, width, height, color);
+            Gui.drawRect(0, 0, width, border, color);
+            Gui.drawRect(0, height - border, width, height, color);
+            Gui.drawRect(0, border, border, height - border, color);
+            Gui.drawRect(width - border, border, width, height - border, color);
         }
 
+        int hungerStage = ClientSurvivalCache.getHungerStage();
+        int injuryStage = ClientSurvivalCache.getInjuryStage();
+        int armorWeight = ClientSurvivalCache.getArmorWeight();
         float moveMult = ClientSurvivalCache.getMoveMultiplier();
         float mineMult = ClientSurvivalCache.getMineMultiplier();
-        if (moveMult < 0.99f || mineMult < 0.99f || gloomStage > 0) {
-            String status = buildStatusLabel(moveMult, mineMult, gloomStage);
+
+        if (hungerStage > 0 || injuryStage > 0 || gloomStage > 0 || armorWeight >= 18) {
+            String status = buildStatusLabel(hungerStage, injuryStage, gloomStage, armorWeight, moveMult, mineMult);
             int textWidth = mc.fontRenderer.getStringWidth(status);
             int x = (width - textWidth) / 2;
             int y = height - 54;
-            mc.fontRenderer.drawStringWithShadow(status, x, y, gloomStage >= 2 ? 0xEF4444 : 0xF59E0B);
+            int color = (gloomStage >= 2 || hungerStage >= 3 || injuryStage >= 3) ? 0xEF4444 : 0xF59E0B;
+            mc.fontRenderer.drawStringWithShadow(status, x, y, color);
         }
     }
 
-    private String buildStatusLabel(float moveMult, float mineMult, int gloomStage) {
+    private String buildStatusLabel(
+        int hungerStage,
+        int injuryStage,
+        int gloomStage,
+        int armorWeight,
+        float moveMult,
+        float mineMult
+    ) {
         StringBuilder sb = new StringBuilder();
-        if (moveMult < 0.99f) {
-            sb.append("Speed ").append(Math.round(moveMult * 100)).append("%");
+        if (hungerStage > 0 && hungerStage < HUNGER_LABELS.length) {
+            sb.append(HUNGER_LABELS[hungerStage]);
         }
-        if (mineMult < 0.99f) {
+        if (injuryStage > 0 && injuryStage < INJURY_LABELS.length) {
             if (sb.length() > 0) sb.append(" | ");
-            sb.append("Dig ").append(Math.round(mineMult * 100)).append("%");
+            sb.append(INJURY_LABELS[injuryStage]);
         }
-        if (gloomStage > 0) {
+        if (gloomStage > 0 && gloomStage < GLOOM_LABELS.length) {
             if (sb.length() > 0) sb.append(" | ");
-            sb.append(gloomStage == 3 ? "DREAD" : (gloomStage == 2 ? "TERROR" : "GLOOM"));
+            sb.append(GLOOM_LABELS[gloomStage]);
+        }
+        if (armorWeight >= 18) {
+            if (sb.length() > 0) sb.append(" | ");
+            sb.append("Heavy Armor");
+        }
+        if (moveMult < 0.99f || mineMult < 0.99f) {
+            if (sb.length() > 0) sb.append(" · ");
+            sb.append("Spd ").append(Math.round(moveMult * 100)).append("% / Dig ")
+              .append(Math.round(mineMult * 100)).append("%");
         }
         return sb.toString();
     }

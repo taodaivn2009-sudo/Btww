@@ -2,15 +2,10 @@
   {
     "modid": "${modid}",
     "name": "WolfForge BTW 1.12.2",
-    "description": "Tái hiện lối chơi sinh tồn khắc nghiệt và cơ khí kiểu Better Than Wolves cho Minecraft Forge 1.12.2 (Client-Slim & Server-Full).",
+    "description": "Full Better Than Wolves overhaul for Minecraft Forge 1.12.2 with Dual-JAR (Client-Slim & Server-Full) distribution.",
     "version": "${version}",
     "mcversion": "${mcversion}",
-    "url": "",
-    "updateUrl": "",
     "authorList": ["WolfForgeTeam"],
-    "credits": "Inspired by Better Than Wolves. Built for Minecraft Forge 1.12.2.",
-    "logoFile": "",
-    "screenshots": [],
-    "dependencies": []
+    "credits": "Inspired by Better Than Wolves: Community Edition"
   }
 ]

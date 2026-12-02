@@ -12,12 +12,16 @@ public final class ServerModuleBootstrap {
             MinecraftForge.EVENT_BUS.register(new SurvivalPenaltyHandler());
             MinecraftForge.EVENT_BUS.register(new GloomSystemHandler());
             MinecraftForge.EVENT_BUS.register(new HardcoreSpawnHandler());
+            MinecraftForge.EVENT_BUS.register(new HardcorePhysicsHandler());
         }
         if (BtwConfig.age2PotteryEnabled || BtwConfig.age4SteelEnabled) {
             MinecraftForge.EVENT_BUS.register(new HardcoreFarmingAndMobHandler());
         }
         if (BtwConfig.age3MechanicalEnabled) {
             MinecraftForge.EVENT_BUS.register(new MechanicalNetworkEngine());
+        }
+        if (BtwConfig.age4SteelEnabled) {
+            MinecraftForge.EVENT_BUS.register(new HardcoreEndgameHandler());
         }
     }
 }

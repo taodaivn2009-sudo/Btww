@@ -20,7 +20,7 @@ import org.apache.logging.log4j.Logger;
 public class BtwForgeMod {
     public static final String MOD_ID = "wolfforge";
     public static final String MOD_NAME = "WolfForge BTW 1.12.2";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "2.0.0";
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
@@ -38,7 +38,7 @@ public class BtwForgeMod {
         BtwConfig.load(event.getSuggestedConfigurationFile());
         BtwNetwork.registerPackets();
         proxy.preInit(event);
-        LOGGER.info("[{}] Pre-init complete.", MOD_NAME);
+        LOGGER.info("[{}] v{} Pre-init complete.", MOD_NAME, VERSION);
     }
 
     @Mod.EventHandler

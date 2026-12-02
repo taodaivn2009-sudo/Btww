@@ -38,8 +38,8 @@ minecraft {
 def generatedResourcesDir = layout.buildDirectory.dir('generated/resources')
 
 /**
- * Generates crisp 16x16 PNG textures (pure java.base, zero AWT) + blockstates & JSON models
- * into build/generated/resources so Client-Slim.jar never has missing pink/black textures.
+ * Generates crisp 16x16 PNG textures (pure java.base, zero AWT) + armor layer sheets +
+ * blockstates & JSON models into build/generated/resources for all 27 blocks & 48 items.
  */
 def generateModAssetsTask = tasks.register('generateModAssets') {
     outputs.dir(generatedResourcesDir)
@@ -47,18 +47,18 @@ def generateModAssetsTask = tasks.register('generateModAssets') {
         def modId = project.property('mod_id').toString()
         def assetsDir = new File(generatedResourcesDir.get().asFile, "assets/${modId}")
 
-        def writePng16 = { File target, int bgRgb, int fgRgb, int accentRgb, boolean isItem ->
+        def writePngRect = { File target, int width, int height, int bgRgb, int fgRgb, int accentRgb, boolean isItem ->
             target.parentFile.mkdirs()
             ByteArrayOutputStream raw = new ByteArrayOutputStream()
-            for (int y = 0; y < 16; y++) {
+            for (int y = 0; y < height; y++) {
                 raw.write(0)
-                for (int x = 0; x < 16; x++) {
-                    boolean border = (x == 0 || y == 0 || x == 15 || y == 15)
-                    boolean center = (x >= 4 && x <= 11 && y >= 4 && y <= 11)
+                for (int x = 0; x < width; x++) {
+                    boolean border = (x == 0 || y == 0 || x == width - 1 || y == height - 1)
+                    boolean center = (x >= width / 4 && x < (width * 3) / 4 && y >= height / 4 && y < (height * 3) / 4)
                     boolean stripe = ((x + y) % 4 == 0)
                     int rgb
                     int alpha = 255
-                    if (isItem && (x < 2 || x > 13 || y < 2 || y > 13)) {
+                    if (isItem && (x < 2 || x > width - 3 || y < 2 || y > height - 3)) {
                         rgb = 0
                         alpha = 0
                     } else if (border) {
@@ -96,8 +96,8 @@ def generateModAssetsTask = tasks.register('generateModAssets') {
 
             ByteArrayOutputStream ihdr = new ByteArrayOutputStream()
             DataOutputStream ihdrOut = new DataOutputStream(ihdr)
-            ihdrOut.writeInt(16)
-            ihdrOut.writeInt(16)
+            ihdrOut.writeInt(width)
+            ihdrOut.writeInt(height)
             ihdrOut.writeByte(8)
             ihdrOut.writeByte(6)
             ihdrOut.writeByte(0)
@@ -110,25 +110,50 @@ def generateModAssetsTask = tasks.register('generateModAssets') {
         }
 
         def blocks = [
-            [id: 'campfire',   bg: 0x334155, fg: 0x855834, ac: 0xF97316, prop: 'lit'],
-            [id: 'brick_oven', bg: 0x7C2D12, fg: 0xB45309, ac: 0xFDE047, prop: null],
-            [id: 'kiln_brick', bg: 0x57534E, fg: 0x9A3412, ac: 0xD6D3D1, prop: null],
-            [id: 'cauldron',   bg: 0x1E293B, fg: 0x334155, ac: 0x0284C7, prop: null],
-            [id: 'axle',       bg: 0x452C1B, fg: 0x785032, ac: 0x94A3B8, prop: 'powered'],
-            [id: 'gearbox',    bg: 0x3F2716, fg: 0x7C5333, ac: 0xD97706, prop: null],
-            [id: 'mill_stone', bg: 0x475569, fg: 0x94A3B8, ac: 0x78350F, prop: null],
-            [id: 'crucible',   bg: 0x1E1B4B, fg: 0x334155, ac: 0xF59E0B, prop: null],
+            [id: 'campfire',           bg: 0x334155, fg: 0x855834, ac: 0xF97316, kind: 'lit'],
+            [id: 'unlit_torch',        bg: 0x292524, fg: 0x785032, ac: 0x44403C, kind: 'torch'],
+            [id: 'nethercoal_torch',   bg: 0x450A0A, fg: 0x785032, ac: 0xEF4444, kind: 'torch'],
+            [id: 'brick_oven',         bg: 0x7C2D12, fg: 0xB45309, ac: 0xFDE047, kind: 'normal'],
+            [id: 'kiln_brick',         bg: 0x57534E, fg: 0x9A3412, ac: 0xD6D3D1, kind: 'normal'],
+            [id: 'cauldron',           bg: 0x1E293B, fg: 0x334155, ac: 0x0284C7, kind: 'normal'],
+            [id: 'turntable',          bg: 0x475569, fg: 0x785032, ac: 0xCBD5E1, kind: 'normal'],
+            [id: 'hemp_crop',          bg: 0x14532D, fg: 0x4D7C0F, ac: 0xA3E635, kind: 'crop'],
+            [id: 'planter',            bg: 0x7C2D12, fg: 0xB45309, ac: 0x452C1B, kind: 'normal'],
+            [id: 'light_block',        bg: 0x475569, fg: 0xFEF08A, ac: 0xFFFFFF, kind: 'lit'],
+            [id: 'hand_crank',         bg: 0x452C1B, fg: 0x855834, ac: 0xCBD5E1, kind: 'normal'],
+            [id: 'windmill_anchor',    bg: 0x452C1B, fg: 0x92400E, ac: 0xE2E8F0, kind: 'normal'],
+            [id: 'water_wheel_anchor', bg: 0x1E3A8A, fg: 0x785032, ac: 0x38BDF8, kind: 'normal'],
+            [id: 'axle',               bg: 0x452C1B, fg: 0x785032, ac: 0x94A3B8, kind: 'axle'],
+            [id: 'gearbox',            bg: 0x3F2716, fg: 0x7C5333, ac: 0xD97706, kind: 'normal'],
+            [id: 'mill_stone',         bg: 0x475569, fg: 0x94A3B8, ac: 0x78350F, kind: 'normal'],
+            [id: 'saw',                bg: 0x452C1B, fg: 0x785032, ac: 0xE2E8F0, kind: 'facing'],
+            [id: 'bellows',            bg: 0x451A03, fg: 0x92400E, ac: 0xD97706, kind: 'facing'],
+            [id: 'hibachi',            bg: 0x450A0A, fg: 0x7F1D1D, ac: 0xF97316, kind: 'lit'],
+            [id: 'stoked_fire',        bg: 0x0284C7, fg: 0x38BDF8, ac: 0xFEF08A, kind: 'normal'],
+            [id: 'btw_hopper',         bg: 0x452C1B, fg: 0x785032, ac: 0xF59E0B, kind: 'normal'],
+            [id: 'pulley',             bg: 0x3F2716, fg: 0x64748B, ac: 0xD6B078, kind: 'normal'],
+            [id: 'platform',           bg: 0x452C1B, fg: 0x855834, ac: 0xB48A54, kind: 'normal'],
+            [id: 'rope',               bg: 0x785032, fg: 0xD6B078, ac: 0xECD1A2, kind: 'normal'],
+            [id: 'block_dispenser',    bg: 0x334155, fg: 0x64748B, ac: 0xEF4444, kind: 'facing'],
+            [id: 'crucible',           bg: 0x1E1B4B, fg: 0x334155, ac: 0xF59E0B, kind: 'normal'],
+            [id: 'companion_cube',     bg: 0xCBD5E1, fg: 0x94A3B8, ac: 0xEC4899, kind: 'normal'],
         ]
 
         blocks.each { b ->
-            writePng16(new File(assetsDir, "textures/blocks/${b.id}.png"), b.bg, b.fg, b.ac, false)
+            writePngRect(new File(assetsDir, "textures/blocks/${b.id}.png"), 16, 16, b.bg, b.fg, b.ac, false)
 
             File bs = new File(assetsDir, "blockstates/${b.id}.json")
             bs.parentFile.mkdirs()
-            if (b.prop == 'lit') {
+            if (b.kind == 'lit') {
                 bs.text = """{"variants":{"lit=false":{"model":"${modId}:${b.id}"},"lit=true":{"model":"${modId}:${b.id}"}}}"""
-            } else if (b.prop == 'powered') {
-                bs.text = """{"variants":{"powered=false":{"model":"${modId}:${b.id}"},"powered=true":{"model":"${modId}:${b.id}"}}}"""
+            } else if (b.kind == 'axle') {
+                bs.text = """{"variants":{"axis=x,powered=false":{"model":"${modId}:${b.id}"},"axis=x,powered=true":{"model":"${modId}:${b.id}"},"axis=y,powered=false":{"model":"${modId}:${b.id}"},"axis=y,powered=true":{"model":"${modId}:${b.id}"},"axis=z,powered=false":{"model":"${modId}:${b.id}"},"axis=z,powered=true":{"model":"${modId}:${b.id}"}}}"""
+            } else if (b.kind == 'facing') {
+                bs.text = """{"variants":{"facing=down":{"model":"${modId}:${b.id}"},"facing=up":{"model":"${modId}:${b.id}"},"facing=north":{"model":"${modId}:${b.id}"},"facing=south":{"model":"${modId}:${b.id}"},"facing=west":{"model":"${modId}:${b.id}"},"facing=east":{"model":"${modId}:${b.id}"}}}"""
+            } else if (b.kind == 'torch') {
+                bs.text = """{"variants":{"facing=up":{"model":"${modId}:${b.id}"},"facing=east":{"model":"${modId}:${b.id}"},"facing=south":{"model":"${modId}:${b.id}"},"facing=west":{"model":"${modId}:${b.id}"},"facing=north":{"model":"${modId}:${b.id}"}}}"""
+            } else if (b.kind == 'crop') {
+                bs.text = """{"variants":{"age=0":{"model":"${modId}:${b.id}"},"age=1":{"model":"${modId}:${b.id}"},"age=2":{"model":"${modId}:${b.id}"},"age=3":{"model":"${modId}:${b.id}"},"age=4":{"model":"${modId}:${b.id}"},"age=5":{"model":"${modId}:${b.id}"},"age=6":{"model":"${modId}:${b.id}"},"age=7":{"model":"${modId}:${b.id}"}}}"""
             } else {
                 bs.text = """{"variants":{"normal":{"model":"${modId}:${b.id}"}}}"""
             }
@@ -137,32 +162,79 @@ def generateModAssetsTask = tasks.register('generateModAssets') {
             bm.parentFile.mkdirs()
             bm.text = """{"parent":"block/cube_all","textures":{"all":"${modId}:blocks/${b.id}"}}"""
 
-            File im = new File(assetsDir, "models/item/${b.id}.json")
-            im.parentFile.mkdirs()
-            im.text = """{"parent":"${modId}:block/${b.id}"}"""
+            if (b.id != 'hemp_crop' && b.id != 'stoked_fire') {
+                File im = new File(assetsDir, "models/item/${b.id}.json")
+                im.parentFile.mkdirs()
+                im.text = """{"parent":"${modId}:block/${b.id}"}"""
+            }
         }
 
         def items = [
-            [id: 'flint_hatchet',    bg: 0x475569, fg: 0x94A3B8, ac: 0xD97706, handheld: true],
-            [id: 'bark',             bg: 0x452C1B, fg: 0x6B4428, ac: 0x8C5D3C, handheld: false],
-            [id: 'sawdust',          bg: 0xB48A54, fg: 0xD6B078, ac: 0xECD1A2, handheld: false],
-            [id: 'unfired_urn',      bg: 0x64748B, fg: 0x94A3B8, ac: 0xCBD5E1, handheld: false],
-            [id: 'fired_urn',        bg: 0x7C2D12, fg: 0xB45309, ac: 0xEA580C, handheld: false],
-            [id: 'hemp_fiber',       bg: 0x365314, fg: 0x65A30D, ac: 0xA3E635, handheld: false],
-            [id: 'tanned_leather',   bg: 0x451A03, fg: 0x92400E, ac: 0xD97706, handheld: false],
-            [id: 'dung',             bg: 0x3B2314, fg: 0x5C3A21, ac: 0x785032, handheld: false],
-            [id: 'windmill_sail',    bg: 0x785032, fg: 0xE2E8F0, ac: 0xCBD5E1, handheld: false],
-            [id: 'soulforged_steel', bg: 0x0F172A, fg: 0x475569, ac: 0xF59E0B, handheld: false],
-            [id: 'soul_urn',         bg: 0x312E81, fg: 0x4338CA, ac: 0x38BDF8, handheld: false],
+            [id: 'sharp_stone',           bg: 0x475569, fg: 0x94A3B8, ac: 0xE2E8F0, handheld: false],
+            [id: 'loose_stone',           bg: 0x334155, fg: 0x64748B, ac: 0x94A3B8, handheld: false],
+            [id: 'pointy_stick',          bg: 0x452C1B, fg: 0x785032, ac: 0xD6B078, handheld: true],
+            [id: 'fire_plow',             bg: 0x452C1B, fg: 0x855834, ac: 0xF97316, handheld: true],
+            [id: 'bow_drill',             bg: 0x452C1B, fg: 0x92400E, ac: 0xFDE047, handheld: true],
+            [id: 'flint_hatchet',         bg: 0x475569, fg: 0x94A3B8, ac: 0xD97706, handheld: true],
+            [id: 'bark',                  bg: 0x452C1B, fg: 0x6B4428, ac: 0x8C5D3C, handheld: false],
+            [id: 'sawdust',               bg: 0xB48A54, fg: 0xD6B078, ac: 0xECD1A2, handheld: false],
+            [id: 'plant_fiber',           bg: 0x365314, fg: 0x65A30D, ac: 0xBEF264, handheld: false],
+            [id: 'hemp_seeds',            bg: 0x14532D, fg: 0x4D7C0F, ac: 0xD9F99D, handheld: false],
+            [id: 'hemp',                  bg: 0x166534, fg: 0x22C55E, ac: 0x86EFAC, handheld: false],
+            [id: 'hemp_fiber',            bg: 0x365314, fg: 0x65A30D, ac: 0xA3E635, handheld: false],
+            [id: 'hemp_fabric',           bg: 0xCBD5E1, fg: 0xE2E8F0, ac: 0x94A3B8, handheld: false],
+            [id: 'flour',                 bg: 0xE2E8F0, fg: 0xF8FAFC, ac: 0xFEF3C7, handheld: false],
+            [id: 'bread_dough',           bg: 0xB48A54, fg: 0xFDE68A, ac: 0xFEF3C7, handheld: false],
+            [id: 'unfired_urn',           bg: 0x64748B, fg: 0x94A3B8, ac: 0xCBD5E1, handheld: false],
+            [id: 'fired_urn',             bg: 0x7C2D12, fg: 0xB45309, ac: 0xEA580C, handheld: false],
+            [id: 'unfired_crucible',      bg: 0x475569, fg: 0x94A3B8, ac: 0xCBD5E1, handheld: false],
+            [id: 'unfired_planter',       bg: 0x64748B, fg: 0x94A3B8, ac: 0x92400E, handheld: false],
+            [id: 'scoured_leather',       bg: 0x785032, fg: 0xB48A54, ac: 0xE2E8F0, handheld: false],
+            [id: 'dung',                  bg: 0x3B2314, fg: 0x5C3A21, ac: 0x785032, handheld: false],
+            [id: 'tanned_leather',        bg: 0x451A03, fg: 0x92400E, ac: 0xD97706, handheld: false],
+            [id: 'tallow',                bg: 0xD6D3D1, fg: 0xFEF3C7, ac: 0xFDE68A, handheld: false],
+            [id: 'glue',                  bg: 0x92400E, fg: 0xF59E0B, ac: 0xFEF08A, handheld: false],
+            [id: 'potash',                bg: 0x475569, fg: 0xCBD5E1, ac: 0xF8FAFC, handheld: false],
+            [id: 'kibble',                bg: 0x451A03, fg: 0x78350F, ac: 0xB45309, handheld: false],
+            [id: 'hearty_stew',           bg: 0x7C2D12, fg: 0xEA580C, ac: 0xFDE047, handheld: false],
+            [id: 'cured_meat',            bg: 0x7F1D1D, fg: 0xB91C1C, ac: 0xFCA5A5, handheld: false],
+            [id: 'wood_gear',             bg: 0x452C1B, fg: 0x855834, ac: 0xD6B078, handheld: false],
+            [id: 'strap',                 bg: 0x451A03, fg: 0x78350F, ac: 0xB45309, handheld: false],
+            [id: 'belt',                  bg: 0x3B2314, fg: 0x92400E, ac: 0xF59E0B, handheld: false],
+            [id: 'windmill_sail',         bg: 0x785032, fg: 0xE2E8F0, ac: 0xCBD5E1, handheld: false],
+            [id: 'coal_dust',             bg: 0x0F172A, fg: 0x1E293B, ac: 0x475569, handheld: false],
+            [id: 'ground_netherrack',     bg: 0x450A0A, fg: 0x7F1D1D, ac: 0xB91C1C, handheld: false],
+            [id: 'hellfire_dust',         bg: 0x7F1D1D, fg: 0xEF4444, ac: 0xF97316, handheld: false],
+            [id: 'concentrated_hellfire', bg: 0x991B1B, fg: 0xF97316, ac: 0xFEF08A, handheld: false],
+            [id: 'nethercoal',            bg: 0x1E1B4B, fg: 0x7F1D1D, ac: 0xEF4444, handheld: false],
+            [id: 'soul_flux',             bg: 0x312E81, fg: 0x4F46E5, ac: 0x38BDF8, handheld: false],
+            [id: 'soul_urn',              bg: 0x312E81, fg: 0x4338CA, ac: 0x38BDF8, handheld: false],
+            [id: 'soulforged_steel',      bg: 0x0F172A, fg: 0x475569, ac: 0xF59E0B, handheld: false],
+            [id: 'steel_mattock',         bg: 0x0F172A, fg: 0x64748B, ac: 0xF59E0B, handheld: true],
+            [id: 'steel_battle_axe',      bg: 0x0F172A, fg: 0x475569, ac: 0xEF4444, handheld: true],
+            [id: 'tanned_helmet',         bg: 0x451A03, fg: 0x92400E, ac: 0xD97706, handheld: false],
+            [id: 'tanned_chestplate',     bg: 0x451A03, fg: 0x92400E, ac: 0xD97706, handheld: false],
+            [id: 'tanned_leggings',       bg: 0x451A03, fg: 0x92400E, ac: 0xD97706, handheld: false],
+            [id: 'tanned_boots',          bg: 0x451A03, fg: 0x92400E, ac: 0xD97706, handheld: false],
+            [id: 'plate_helmet',          bg: 0x0F172A, fg: 0x475569, ac: 0xF59E0B, handheld: false],
+            [id: 'plate_chestplate',      bg: 0x0F172A, fg: 0x475569, ac: 0xF59E0B, handheld: false],
+            [id: 'plate_leggings',        bg: 0x0F172A, fg: 0x475569, ac: 0xF59E0B, handheld: false],
+            [id: 'plate_boots',           bg: 0x0F172A, fg: 0x475569, ac: 0xF59E0B, handheld: false],
         ]
 
         items.each { itemSpec ->
-            writePng16(new File(assetsDir, "textures/items/${itemSpec.id}.png"), itemSpec.bg, itemSpec.fg, itemSpec.ac, true)
+            writePngRect(new File(assetsDir, "textures/items/${itemSpec.id}.png"), 16, 16, itemSpec.bg, itemSpec.fg, itemSpec.ac, true)
             File im = new File(assetsDir, "models/item/${itemSpec.id}.json")
             im.parentFile.mkdirs()
             String parent = itemSpec.handheld ? 'item/handheld' : 'item/generated'
             im.text = """{"parent":"${parent}","textures":{"layer0":"${modId}:items/${itemSpec.id}"}}"""
         }
+
+        // Armor model layer sheets (64x32)
+        writePngRect(new File(assetsDir, 'textures/models/armor/tanned_layer_1.png'), 64, 32, 0x451A03, 0x92400E, 0xD97706, false)
+        writePngRect(new File(assetsDir, 'textures/models/armor/tanned_layer_2.png'), 64, 32, 0x451A03, 0x92400E, 0xB45309, false)
+        writePngRect(new File(assetsDir, 'textures/models/armor/plate_layer_1.png'), 64, 32, 0x0F172A, 0x475569, 0xF59E0B, false)
+        writePngRect(new File(assetsDir, 'textures/models/armor/plate_layer_2.png'), 64, 32, 0x0F172A, 0x334155, 0xD97706, false)
     }
 }
 
@@ -194,7 +266,7 @@ jar {
         attributes(
             'Specification-Title': project.property('mod_id'),
             'Specification-Vendor': 'WolfForgeTeam',
-            'Specification-Version': '1',
+            'Specification-Version': '2',
             'Implementation-Title': project.name,
             'Implementation-Version': project.version,
             'Implementation-Vendor': 'WolfForgeTeam'
