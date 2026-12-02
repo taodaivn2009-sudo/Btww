@@ -13,7 +13,7 @@ version = project.property('mod_version')
 group = project.property('maven_group')
 
 base {
-    archivesName = project.property('mod_id')
+    archivesName.set(project.property('mod_id').toString())
 }
 
 java {
@@ -37,19 +37,11 @@ minecraft {
 
 def generatedResourcesDir = layout.buildDirectory.dir('generated/resources')
 
-sourceSets {
-    main {
-        resources {
-            srcDir generatedResourcesDir
-        }
-    }
-}
-
 /**
  * Generates crisp 16x16 PNG textures (pure java.base, zero AWT) + blockstates & JSON models
  * into build/generated/resources so Client-Slim.jar never has missing pink/black textures.
  */
-tasks.register('generateModAssets') {
+def generateModAssetsTask = tasks.register('generateModAssets') {
     outputs.dir(generatedResourcesDir)
     doLast {
         def modId = project.property('mod_id').toString()
@@ -88,7 +80,7 @@ tasks.register('generateModAssets') {
             dos.close()
 
             ByteArrayOutputStream png = new ByteArrayOutputStream()
-            png.write([137, 80, 78, 71, 13, 10, 26, 10] as byte[])
+            png.write([(byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47, (byte) 0x0D, (byte) 0x0A, (byte) 0x1A, (byte) 0x0A] as byte[])
 
             def writeChunk = { String type, byte[] data ->
                 DataOutputStream out = new DataOutputStream(png)
@@ -164,12 +156,20 @@ tasks.register('generateModAssets') {
             [id: 'soul_urn',         bg: 0x312E81, fg: 0x4338CA, ac: 0x38BDF8, handheld: false],
         ]
 
-        items.each { it ->
-            writePng16(new File(assetsDir, "textures/items/${it.id}.png"), it.bg, it.fg, it.ac, true)
-            File im = new File(assetsDir, "models/item/${it.id}.json")
+        items.each { itemSpec ->
+            writePng16(new File(assetsDir, "textures/items/${itemSpec.id}.png"), itemSpec.bg, itemSpec.fg, itemSpec.ac, true)
+            File im = new File(assetsDir, "models/item/${itemSpec.id}.json")
             im.parentFile.mkdirs()
-            String parent = it.handheld ? 'item/handheld' : 'item/generated'
-            im.text = """{"parent":"${parent}","textures":{"layer0":"${modId}:items/${it.id}"}}"""
+            String parent = itemSpec.handheld ? 'item/handheld' : 'item/generated'
+            im.text = """{"parent":"${parent}","textures":{"layer0":"${modId}:items/${itemSpec.id}"}}"""
+        }
+    }
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir generateModAssetsTask
         }
     }
 }
@@ -211,7 +211,7 @@ tasks.register('packageClientSlimJar', Jar) {
     archiveVersion.set(project.version.toString())
     archiveClassifier.set('client-slim')
 
-    from(tasks.named('reobfJar').map { zipTree(it.archiveFile) }) {
+    from(tasks.named('reobfJar').map { reobfTask -> zipTree(reobfTask.outputs.files.singleFile) }) {
         exclude 'com/wolfforge/btw/server/**'
         exclude 'META-INF/*.SF'
         exclude 'META-INF/*.DSA'
@@ -236,7 +236,7 @@ tasks.register('packageServerFullJar', Jar) {
     archiveVersion.set(project.version.toString())
     archiveClassifier.set('server-full')
 
-    from(tasks.named('reobfJar').map { zipTree(it.archiveFile) }) {
+    from(tasks.named('reobfJar').map { reobfTask -> zipTree(reobfTask.outputs.files.singleFile) }) {
         exclude 'com/wolfforge/btw/client/**'
         exclude 'com/wolfforge/btw/proxy/ClientProxy*'
         exclude 'assets/wolfforge/textures/**'

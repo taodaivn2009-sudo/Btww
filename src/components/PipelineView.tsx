@@ -44,8 +44,8 @@ git push -u origin ${config.ci.triggerBranch}${
     },
     {
       step: '02',
-      title: 'Cài JDK 8 + JDK 17',
-      detail: 'Temurin 8 biên dịch MC 1.12.2 · Temurin 17 chạy Gradle 8',
+      title: 'Cài JDK 8 + JDK 21',
+      detail: 'Temurin 8 biên dịch MC 1.12.2 · Temurin 21 chạy Gradle 8',
     },
     {
       step: '03',

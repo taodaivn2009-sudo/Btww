@@ -126,7 +126,7 @@ tasks.register('packageClientSlimJar', Jar) {
     archiveVersion.set(project.version.toString())
     archiveClassifier.set('client-slim')
 
-    from(tasks.named('reobfJar').map { zipTree(it.archiveFile) }) {
+    from(tasks.named('reobfJar').map { reobfTask -> zipTree(reobfTask.outputs.files.singleFile) }) {
         exclude '${packageSlash}/server/**'
         exclude 'META-INF/*.SF'
         exclude 'META-INF/*.DSA'
@@ -156,7 +156,7 @@ tasks.register('packageServerFullJar', Jar) {
     archiveVersion.set(project.version.toString())
     archiveClassifier.set('server-full')
 
-    from(tasks.named('reobfJar').map { zipTree(it.archiveFile) }) {
+    from(tasks.named('reobfJar').map { reobfTask -> zipTree(reobfTask.outputs.files.singleFile) }) {
         exclude '${packageSlash}/client/**'
         exclude '${packageSlash}/proxy/ClientProxy*'
         exclude 'assets/${modId}/textures/**'
@@ -233,11 +233,11 @@ jobs:
           distribution: 'temurin'
           java-version: '8'
 
-      - name: Set up JDK 17 (Gradle 8 Runtime)
+      - name: Set up JDK 21 (Gradle 8 Runtime)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Gradle 8.10.2
         uses: gradle/actions/setup-gradle@v4

@@ -135,13 +135,13 @@ test('encodePng16x16 generates valid PNG signature and dimensions for every BTW 
   }
 });
 
-test('workflow sets up JDK 8 before JDK 17 and passes toolchain path to Gradle', () => {
+test('workflow sets up JDK 8 before JDK 21 and passes toolchain path to Gradle', () => {
   const files = generateForgeProject(DEFAULT_PROJECT_CONFIG);
   const wf = files.find((f) => f.path === '.github/workflows/build.yml');
   assert.ok(wf);
   const idx8 = wf.content.indexOf("java-version: '8'");
-  const idx17 = wf.content.indexOf("java-version: '17'");
-  assert.ok(idx8 > 0 && idx17 > idx8, 'JDK 8 must be configured before JDK 17 so Gradle runs on JDK 17');
+  const idx21 = wf.content.indexOf("java-version: '21'");
+  assert.ok(idx8 > 0 && idx21 > idx8, 'JDK 8 must be configured before JDK 21 so Gradle runs on JDK 21');
   assert.match(wf.content, /org\.gradle\.java\.installations\.paths/);
   assert.match(wf.content, /branches: \[ "\*\*" \]/);
 });
