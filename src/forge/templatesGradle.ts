@@ -126,7 +126,7 @@ tasks.register('packageClientSlimJar', Jar) {
     archiveVersion.set(project.version.toString())
     archiveClassifier.set('client-slim')
 
-    from(zipTree(tasks.named('reobfJar').get().archiveFile)) {
+    from(tasks.named('reobfJar').map { zipTree(it.archiveFile) }) {
         exclude '${packageSlash}/server/**'
         exclude 'META-INF/*.SF'
         exclude 'META-INF/*.DSA'
@@ -156,7 +156,7 @@ tasks.register('packageServerFullJar', Jar) {
     archiveVersion.set(project.version.toString())
     archiveClassifier.set('server-full')
 
-    from(zipTree(tasks.named('reobfJar').get().archiveFile)) {
+    from(tasks.named('reobfJar').map { zipTree(it.archiveFile) }) {
         exclude '${packageSlash}/client/**'
         exclude '${packageSlash}/proxy/ClientProxy*'
         exclude 'assets/${modId}/textures/**'
@@ -190,13 +190,17 @@ tasks.named('build') {
 
   const releaseJob = ci.autoReleaseOnTag
     ? `
-      - name: Create GitHub Release on Tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release (2 JARs)
+        if: github.event_name == 'push'
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: \${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest-build' }}
+          name: \${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'Latest Forge 1.12.2 Dual-JAR Build' }}
           files: |
             build/libs/*-client-slim.jar
             build/libs/*-server-full.jar
+          make_latest: true
           generate_release_notes: true
 `
     : '';
@@ -205,7 +209,7 @@ tasks.named('build') {
 
 on:
   push:
-    branches: [ "${ci.triggerBranch}" ]
+    branches: [ "**" ]
     tags: [ "v*" ]
   pull_request:
     branches: [ "${ci.triggerBranch}" ]
@@ -222,17 +226,18 @@ jobs:
       - name: Checkout Source
         uses: actions/checkout@v4
 
+      - name: Set up JDK 8 (Minecraft 1.12.2 Toolchain)
+        id: jdk8
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '8'
+
       - name: Set up JDK 17 (Gradle 8 Runtime)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Set up JDK 8 (Minecraft 1.12.2 Toolchain)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '8'
 
       - name: Set up Gradle 8.10.2
         uses: gradle/actions/setup-gradle@v4
@@ -240,7 +245,11 @@ jobs:
           gradle-version: '8.10.2'
 
       - name: Compile, Reobfuscate & Package Dual JARs
-        run: gradle buildDualJars --no-daemon --stacktrace
+        run: >-
+          gradle buildDualJars
+          --no-daemon
+          --stacktrace
+          -Porg.gradle.java.installations.paths=\${{ steps.jdk8.outputs.path }}
 
       - name: Verify Dual JAR Outputs
         run: |

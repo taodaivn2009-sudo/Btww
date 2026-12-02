@@ -39,13 +39,13 @@ git push -u origin ${config.ci.triggerBranch}${
   const stages = [
     {
       step: '01',
-      title: 'Push lên GitHub',
-      detail: `Nhánh ${config.ci.triggerBranch}${config.ci.autoReleaseOnTag ? ' hoặc tag v*' : ''}`,
+      title: 'Bấm Push to GitHub',
+      detail: 'Tự kích hoạt ngay trên mọi nhánh vừa đẩy lên',
     },
     {
       step: '02',
-      title: 'Cài JDK 17 + JDK 8',
-      detail: 'Temurin 17 chạy Gradle · Temurin 8 biên dịch MC 1.12.2',
+      title: 'Cài JDK 8 + JDK 17',
+      detail: 'Temurin 8 biên dịch MC 1.12.2 · Temurin 17 chạy Gradle 8',
     },
     {
       step: '03',
@@ -59,10 +59,10 @@ git push -u origin ${config.ci.triggerBranch}${
     },
     {
       step: '05',
-      title: 'Xuất 2 file JAR',
+      title: 'Nhận ngay 2 file JAR',
       detail: config.ci.autoReleaseOnTag
-        ? '2 Artifacts + tự tạo GitHub Release'
-        : '2 Artifacts tải trực tiếp',
+        ? 'Xuất 2 Artifacts + tự đăng GitHub Release'
+        : 'Xuất 2 Artifacts tải trực tiếp trong Actions',
     },
   ];
 
@@ -70,7 +70,7 @@ git push -u origin ${config.ci.triggerBranch}${
     <div className="space-y-6">
       <div>
         <p className="text-xs font-medium text-slate-500">
-          .github/workflows/build.yml · Chạy tự động trên ubuntu-latest
+          Đã ghi sẵn vào .github/workflows/build.yml ở thư mục gốc · Bấm Push to GitHub là chạy ngay
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
           Pipeline Tự động Biên dịch 2 file JAR trên GitHub

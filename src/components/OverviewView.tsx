@@ -36,12 +36,17 @@ export function OverviewView({
               Kiến trúc Mod Better Than Wolves tách 2 bản JAR
             </h1>
             <p className="text-sm leading-relaxed text-slate-600">
-              Toàn bộ dự án Gradle, mã nguồn Java 8, tài nguyên 16x16 và quy trình GitHub Actions đã
-              được cấu hình sẵn. Chỉ cần đẩy thư mục tải về lên GitHub để tự động biên dịch ra bản{' '}
+              Toàn bộ dự án Forge 1.12.2 (87 tệp gồm{' '}
+              <span className="font-mono text-xs font-medium text-slate-800">build.gradle</span>,{' '}
+              <span className="font-mono text-xs font-medium text-slate-800">
+                .github/workflows/build.yml
+              </span>
+              , mã nguồn Java 8 và texture 16x16) đã được ghi sẵn trực tiếp vào thư mục gốc của kho
+              này. Bạn chỉ cần bấm <strong className="font-semibold text-slate-900">Push to GitHub</strong>{' '}
+              là GitHub Actions tự biên dịch ngay ra 2 file{' '}
               <span className="font-mono text-xs font-medium text-slate-800">client-slim.jar</span>{' '}
-              nhẹ cho người chơi và{' '}
-              <span className="font-mono text-xs font-medium text-slate-800">server-full.jar</span>{' '}
-              đầy đủ logic cho máy chủ.
+              và{' '}
+              <span className="font-mono text-xs font-medium text-slate-800">server-full.jar</span>.
             </p>
           </div>
         </div>
@@ -266,13 +271,15 @@ export function OverviewView({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-slate-900">
-              03. Đẩy lên GitHub để tự động biên dịch 2 file JAR
+              03. Bấm Push to GitHub là có ngay 2 file JAR
             </h2>
             <p className="text-xs leading-relaxed text-slate-600">
-              Quy trình CI dùng sẵn <span className="font-mono text-slate-800">setup-gradle@v4</span>{' '}
-              (tự tải Gradle 8.10.2 và JDK 8/17), nên không cần cài Java trên máy cá nhân vẫn nhận
-              được đủ 2 file <span className="font-mono text-slate-800">.jar</span> ngay trong mục
-              GitHub Actions.
+              Mã nguồn Forge 1.12.2 đã nằm sẵn ở thư mục gốc. Sau khi bấm{' '}
+              <strong className="font-medium text-slate-800">Push to GitHub</strong>, vào tab{' '}
+              <strong className="font-medium text-slate-800">Actions</strong> hoặc{' '}
+              <strong className="font-medium text-slate-800">Releases</strong> trên GitHub để tải
+              trực tiếp 2 file <span className="font-mono text-slate-800">.jar</span> (không cần tải
+              ZIP hay gõ lệnh Git trừ khi bạn muốn đổi cấu hình khác).
             </p>
           </div>
 
