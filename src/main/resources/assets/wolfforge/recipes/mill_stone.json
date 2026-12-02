@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["SSS", "SAS", "SSS"],
+  "key": {
+    "S": { "item": "minecraft:stone", "data": 0 },
+    "A": { "item": "wolfforge:axle" }
+  },
+  "result": { "item": "wolfforge:mill_stone", "count": 1 }
+}

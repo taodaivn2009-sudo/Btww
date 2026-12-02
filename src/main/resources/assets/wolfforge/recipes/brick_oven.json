@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["BBB", "B B", "CCC"],
+  "key": {
+    "B": { "item": "minecraft:brick" },
+    "C": { "item": "minecraft:cobblestone" }
+  },
+  "result": { "item": "wolfforge:brick_oven", "count": 1 }
+}

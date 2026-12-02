@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["U U", "U U", "UUU"],
+  "key": {
+    "U": { "item": "wolfforge:fired_urn" }
+  },
+  "result": { "item": "wolfforge:crucible", "count": 1 }
+}

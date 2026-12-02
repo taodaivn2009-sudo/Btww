@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" P ", " R ", " P "],
+  "key": {
+    "P": { "item": "minecraft:planks", "data": 32767 },
+    "R": { "item": "wolfforge:hemp_fiber" }
+  },
+  "result": { "item": "wolfforge:axle", "count": 2 }
+}

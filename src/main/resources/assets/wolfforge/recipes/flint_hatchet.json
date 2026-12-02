@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["FS", " /"],
+  "key": {
+    "F": { "item": "minecraft:flint" },
+    "S": { "item": "minecraft:string" },
+    "/": { "item": "minecraft:stick" }
+  },
+  "result": { "item": "wolfforge:flint_hatchet", "count": 1 }
+}
